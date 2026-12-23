@@ -40,6 +40,17 @@ services:
       - ./services/email:/app
     depends_on:
       - kafka
+      - db
+
+  email_queue:
+    build: ./services/email
+    command: php artisan queue:work
+    restart: unless-stopped
+    volumes:
+      - ./services/email:/app
+    depends_on:
+      - kafka
+      - db
 
   db:
     image: mysql:8
@@ -50,6 +61,7 @@ services:
       MYSQL_PASSWORD: root
     volumes:
       - dbdata:/var/lib/mysql
+      - ./mysql:/docker-entrypoint-initdb.d:ro
     ports:
       - 33066:3306
 

@@ -30,7 +30,7 @@ The application is being split from a monolith into microservices.
 | Folder | Contents |
 | --- | --- |
 | `monolith/` | The Laravel application. Shrinks as services are extracted |
-| `services/email/` | Email service (Laravel). Not connected to the monolith yet |
+| `services/email/` | Email service (Laravel). Runs as `email` and as the queue worker `email_queue`. Not connected to the monolith yet |
 | `frontends/` | Admin, ambassador and checkout frontends |
 | `gateway/` | Traefik routes |
 
@@ -125,6 +125,7 @@ docker compose run --rm email php artisan key:generate
 docker compose run --rm backend php artisan key:generate
 docker compose up -d
 docker compose exec backend php artisan migrate --seed
+docker compose exec email php artisan migrate
 ```
 
 - `composer install` is needed even though the image runs it: the `monolith/` folder is mounted over `/app`, which hides the image's `vendor` directory.
@@ -216,6 +217,14 @@ docker compose logs -f db                                 # MySQL logs
 Rankings are only updated when `update:rankings` runs.
 
 ## Database storage
+
+All services share one MySQL container, but each has its own database: `ambassador` for the monolith and `email` for the email service. A service must never read another service's database.
+
+To add a database for a new service, add it to [`mysql/create-databases.sql`](mysql/create-databases.sql). That file only runs when the volume is empty, so also create it by hand if MySQL already has data:
+
+```bash
+docker compose exec db mysql -uroot -proot -e 'CREATE DATABASE IF NOT EXISTS email'
+```
 
 MySQL data lives in the `dbdata` Docker volume, not in the project folder. `docker compose down` keeps it; `docker compose down -v` **deletes it**.
 

@@ -1,7 +1,7 @@
 FROM php:8.6-fpm-alpine
 
 RUN apk add --no-cache oniguruma-dev \
-    && docker-php-ext-install mbstring
+    && docker-php-ext-install mbstring pcntl pdo_mysql
 # rdkafka 6.0.5 uses macros removed in PHP 8.6. Drop the header once it supports 8.6.
 RUN apk add --no-cache librdkafka librdkafka-dev \
     && mkdir -p /usr/src/php/ext/rdkafka \
