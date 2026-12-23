@@ -4,7 +4,7 @@
 /storage/*.key
 /storage/dbdata
 /vendor
-#.env
+.env
 .env.backup
 .phpunit.cache
 .phpunit.result.cache
@@ -13,3 +13,4 @@ Homestead.json
 Homestead.yaml
 npm-debug.log
 yarn-error.log
+.env

@@ -33,6 +33,7 @@ Authentication uses Laravel Sanctum tokens.
 Requires Docker with Docker Compose.
 
 ```bash
+cp .env.example .env
 docker compose build
 docker compose run --rm backend composer install
 docker compose run --rm backend php artisan key:generate
@@ -42,11 +43,11 @@ docker compose exec backend php artisan migrate --seed
 
 - `composer install` is needed even though the image runs it: the project folder is mounted over `/app`, which hides the image's `vendor` directory.
 - On the first start MySQL takes a few seconds to initialise. If `migrate` cannot connect, wait and run it again.
-- `.env` is tracked by git. Do not commit your `APP_KEY` or Stripe secret.
+- `.env` is ignored by git. Keep your `APP_KEY` and Stripe secret there, not in `.env.example`.
 
 ### Configuration
 
-The defaults in `.env` work with Docker Compose. Set these to use the related features:
+The defaults in `.env.example` work with Docker Compose. Set these to use the related features:
 
 | Variable | Purpose |
 | --- | --- |
