@@ -28,6 +28,10 @@ services:
 
   backend:
     build: ./monolith
+    # Run as your user, so files created by artisan are not owned by root
+    user: "1000:1000"
+    environment:
+      HOME: /tmp
     volumes:
       - ./monolith:/app
     depends_on:
@@ -36,6 +40,10 @@ services:
 
   email:
     build: ./services/email
+    # Run as your user, so files created by artisan are not owned by root
+    user: "1000:1000"
+    environment:
+      HOME: /tmp
     volumes:
       - ./services/email:/app
     depends_on:
@@ -44,6 +52,10 @@ services:
 
   email_queue:
     build: ./services/email
+    # Run as your user, so files created by artisan are not owned by root
+    user: "1000:1000"
+    environment:
+      HOME: /tmp
     command: php artisan queue:work
     restart: unless-stopped
     volumes:
