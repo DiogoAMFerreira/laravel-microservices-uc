@@ -1,62 +1,129 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+# Laravel Ambassador API
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+REST API for an ambassador (affiliate) shop, built while following a Laravel microservices course. Based on [antoniopapa/laravel-ambassador](https://github.com/antoniopapa/laravel-ambassador).
 
-## About Laravel
+- **Admins** manage products and see ambassadors, their links and all orders.
+- **Ambassadors** create links to a set of products and earn 10% of each completed order.
+- **Customers** open a link and pay through Stripe Checkout.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Component | Version | Address from the host |
+| --- | --- | --- |
+| PHP / Laravel | 8.6 / 13 | http://localhost:8000 |
+| MySQL | `mysql:8` | `localhost:33066` |
+| Redis (cache and rankings) | `redis` | `localhost:6379` |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Authentication uses Laravel Sanctum tokens.
 
-## Learning Laravel
+## Getting started
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Requires Docker with Docker Compose.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+docker compose build
+docker compose run --rm backend composer install
+docker compose run --rm backend php artisan key:generate
+docker compose up -d
+docker compose exec backend php artisan migrate --seed
+```
 
-## Laravel Sponsors
+- `composer install` is needed even though the image runs it: the project folder is mounted over `/app`, which hides the image's `vendor` directory.
+- On the first start MySQL takes a few seconds to initialise. If `migrate` cannot connect, wait and run it again.
+- `.env` is tracked by git. Do not commit your `APP_KEY` or Stripe secret.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+### Configuration
 
-### Premium Partners
+The defaults in `.env` work with Docker Compose. Set these to use the related features:
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/)**
-- **[OP.GG](https://op.gg)**
+| Variable | Purpose |
+| --- | --- |
+| `STRIPE_SECRET` | Stripe secret key, needed to create orders |
+| `CHECKOUT_URL` | Base URL of the checkout frontend, used for Stripe's `/success` and `/error` redirects |
+| `MAIL_HOST`, `MAIL_PORT` | SMTP server for the emails sent when an order is completed |
 
-## Contributing
+### Users
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+The seeders create 30 ambassadors with random emails and the password `password`. They do not create an admin, so register one:
 
-## Code of Conduct
+```bash
+curl -X POST http://localhost:8000/api/admin/register \
+  -H 'Accept: application/json' \
+  -d 'first_name=Admin&last_name=User&email=admin@example.com&password=secret&password_confirm=secret'
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Admin registration is open to anyone. Restrict it before exposing this API publicly.
 
-## Security Vulnerabilities
+## API
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+All paths start with `/api`. Logging in sets a `jwt` cookie that authenticates later requests. Send `Accept: application/json` to get errors as JSON.
 
-## License
+### Admin and ambassador accounts
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Available under both `/admin` and `/ambassador`. Tokens only work for the side they were issued for.
+
+| Method | Path | Login required |
+| --- | --- | --- |
+| POST | `/register` | No |
+| POST | `/login` | No |
+| GET | `/user` | Yes |
+| POST | `/logout` | Yes |
+| PUT | `/users/info` | Yes |
+| PUT | `/users/password` | Yes |
+
+### Admin
+
+All of these require an admin login.
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/admin/ambassadors` | List ambassadors |
+| GET | `/admin/users/{id}/links` | Links of a user |
+| GET | `/admin/orders` | List orders |
+| GET, POST | `/admin/products` | List or create products |
+| GET, PUT, DELETE | `/admin/products/{id}` | Show, update or delete a product |
+
+### Ambassador
+
+| Method | Path | Login required | Description |
+| --- | --- | --- | --- |
+| GET | `/ambassador/products/frontend` | No | All products, for filtering in the client |
+| GET | `/ambassador/products/backend` | No | Paginated products. Query: `s` (search), `sort` (`asc` or `desc` by price), `page` |
+| POST | `/ambassador/links` | Yes | Create a link. Body: `products` (array of product ids) |
+| GET | `/ambassador/stats` | Yes | Completed orders and revenue per link |
+| GET | `/ambassador/rankings` | Yes | Ambassadors ranked by revenue |
+
+Both product lists are cached in Redis for 30 minutes and cleared when a product changes through the API.
+
+### Checkout
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/checkout/links/{code}` | Link with its ambassador and products |
+| POST | `/checkout/orders` | Create an order and a Stripe Checkout session |
+| POST | `/checkout/orders/confirm` | Complete an order. Body: `source` (Stripe session id) |
+
+Confirming an order emails the admin and the ambassador.
+
+## Useful commands
+
+```bash
+docker compose exec backend php artisan test              # tests, on in-memory SQLite
+docker compose exec backend php artisan update:rankings   # recalculate the rankings in Redis
+docker compose exec backend php artisan route:list        # list all routes
+docker compose logs -f db                                 # MySQL logs
+```
+
+Rankings are only updated when `update:rankings` runs.
+
+## Database storage
+
+MySQL data lives in the `dbdata` Docker volume, not in the project folder. `docker compose down` keeps it; `docker compose down -v` **deletes it**.
+
+Do not share MySQL data directories between operating systems. MySQL fixes `lower_case_table_names` when it creates the data directory, and the default differs between macOS (`2`) and Linux (`0`). A directory copied from macOS to Linux fails to start with:
+
+```
+Different lower_case_table_names settings for server ('0') and data dictionary ('2').
+```
+
+Use `mysqldump` to move data instead.
