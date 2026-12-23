@@ -103,4 +103,20 @@ return [
 
     'prefix' => env('CACHE_PREFIX', Str::slug(env('APP_NAME', 'laravel'), '_').'_cache'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Serializable Classes
+    |--------------------------------------------------------------------------
+    |
+    | Only these classes may be unserialized from the cache. The product
+    | lists are cached as Eloquent collections; add a class here before
+    | caching any other kind of object.
+    |
+    */
+
+    'serializable_classes' => [
+        Illuminate\Database\Eloquent\Collection::class,
+        App\Models\Product::class,
+    ],
+
 ];

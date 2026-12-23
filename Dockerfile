@@ -1,6 +1,7 @@
-FROM php:7.4-fpm-alpine
+FROM php:8.6-fpm-alpine
 
-RUN docker-php-ext-install pdo pdo_mysql
+RUN apk add --no-cache oniguruma-dev \
+    && docker-php-ext-install mbstring pdo_mysql
 RUN curl -sS https://getcomposer.org/installer | php -- \
         --install-dir=/usr/local/bin --filename=composer
 

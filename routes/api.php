@@ -20,8 +20,7 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-function common(string $scope)
-{
+$common = function (string $scope) {
     Route::post('register', [AuthController::class, 'register']);
     Route::post('login', [AuthController::class, 'login']);
 
@@ -31,11 +30,11 @@ function common(string $scope)
         Route::put('users/info', [AuthController::class, 'updateInfo']);
         Route::put('users/password', [AuthController::class, 'updatePassword']);
     });
-}
+};
 
 //Admin
-Route::prefix('admin')->group(function () {
-    common('scope.admin');
+Route::prefix('admin')->group(function () use ($common) {
+    $common('scope.admin');
 
     Route::middleware(['auth:sanctum', 'scope.admin'])->group(function () {
         Route::get('ambassadors', [AmbassadorController::class, 'index']);
@@ -48,8 +47,8 @@ Route::prefix('admin')->group(function () {
 
 
 //Ambassador
-Route::prefix('ambassador')->group(function () {
-    common('scope.ambassador');
+Route::prefix('ambassador')->group(function () use ($common) {
+    $common('scope.ambassador');
 
     Route::get('products/frontend', [ProductController::class, 'frontend']);
     Route::get('products/backend', [ProductController::class, 'backend']);

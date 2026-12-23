@@ -8,8 +8,8 @@ use App\Models\Link;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
-use Cartalyst\Stripe\Stripe;
 use Illuminate\Http\Request;
+use Stripe\StripeClient;
 
 class OrderController extends Controller
 {
@@ -58,25 +58,29 @@ class OrderController extends Controller
                 $orderItem->save();
 
                 $lineItems[] = [
-                    'name' => $product->title,
-                    'description' => $product->description,
-                    'images' => [
-                        $product->image
+                    'price_data' => [
+                        'currency' => 'usd',
+                        'unit_amount' => (int) round(100 * $product->price),
+                        // Stripe rejects empty descriptions
+                        'product_data' => array_filter([
+                            'name' => $product->title,
+                            'description' => $product->description,
+                            'images' => [$product->image],
+                        ]),
                     ],
-                    'amount' => 100 * $product->price,
-                    'currency' => 'usd',
                     'quantity' => $item['quantity']
                 ];
             }
 
-            $stripe = Stripe::make(env('STRIPE_SECRET'));
+            $checkoutUrl = config('services.stripe.checkout_url');
 
-            $source = $stripe->checkout()->sessions()->create([
+            $source = app(StripeClient::class)->checkout->sessions->create([
+                'mode' => 'payment',
                 'payment_method_types' => ['card'],
                 'line_items' => $lineItems,
-                'success_url' => env('CHECKOUT_URL') . '/success?source={CHECKOUT_SESSION_ID}',
-                'cancel_url' => env('CHECKOUT_URL') . '/error'
-            ]);
+                'success_url' => $checkoutUrl . '/success?source={CHECKOUT_SESSION_ID}',
+                'cancel_url' => $checkoutUrl . '/error'
+            ])->toArray();
 
             $order->transaction_id = $source['id'];
             $order->save();
