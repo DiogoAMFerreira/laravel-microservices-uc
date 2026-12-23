@@ -60,7 +60,7 @@ class OrderTest extends ApiTestCase
         $this->assertStringEndsWith('/v1/checkout/sessions', $sent[1]);
         $this->assertSame([
             'mode' => 'payment',
-            'payment_method_types' => ['card'],
+            'allowed_payment_method_types' => ['card'],
             'line_items' => [
                 [
                     'price_data' => [

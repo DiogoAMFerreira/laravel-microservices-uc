@@ -76,7 +76,7 @@ class OrderController extends Controller
 
             $source = app(StripeClient::class)->checkout->sessions->create([
                 'mode' => 'payment',
-                'payment_method_types' => ['card'],
+                'allowed_payment_method_types' => ['card'],
                 'line_items' => $lineItems,
                 'success_url' => $checkoutUrl . '/success?source={CHECKOUT_SESSION_ID}',
                 'cancel_url' => $checkoutUrl . '/error'
