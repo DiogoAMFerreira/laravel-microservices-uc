@@ -18,6 +18,7 @@ An ambassador (affiliate) shop: a Laravel API and three frontends.
 | MySQL | `mysql:8` | `localhost:33066` |
 | Redis (cache and rankings) | `redis` | `localhost:6379` |
 | Kafka (events between services) | 4.4 | `localhost:9094`. Containers use `kafka:9092` |
+| Kafka UI (topics and messages) | `kafbat/kafka-ui` | http://localhost:8080 |
 | Mailpit (catches outgoing email) | `axllent/mailpit` | http://localhost:8025 |
 
 Authentication uses Laravel Sanctum tokens.
