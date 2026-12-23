@@ -3,7 +3,7 @@
 > [!NOTE]
 > **Disclaimer:** this is a fork of [antoniopapa/laravel-ambassador](https://github.com/antoniopapa/laravel-ambassador) by Antonio Papa, used for a training course. Credit for the original application goes to its author. This fork updates it and is meant for learning, not for production. See [Changes from the original](#changes-from-the-original).
 
-REST API for an ambassador (affiliate) shop.
+An ambassador (affiliate) shop: a Laravel API and three frontends.
 
 - **Admins** manage products and see ambassadors, their links and all orders.
 - **Ambassadors** create links to a set of products and earn 10% of each completed order.
@@ -47,6 +47,56 @@ Traefik listens on port 8000 and routes by host name. Browsers resolve `*.localh
 Routes are defined in [`gateway/routes.yaml`](gateway/routes.yaml) and reload when the file changes. Each frontend calls `/api` on its own host, so the login cookie is always sent.
 
 The frontends run as production builds. After changing one, rebuild it, for example with `docker compose up -d --build frontend-admin`. To work on one with live reload, run `npm install` and then `npm start` in its folder (`npm run dev` for checkout). It then calls the API at `http://localhost:8000`.
+
+### Frontend pages
+
+**Admin**, http://admin.localhost:8000
+
+| Page | Shows | API calls (under `/api/admin`) |
+| --- | --- | --- |
+| `/` | Redirects to `/users` | |
+| `/login`, `/register` | Sign in, create an admin | `POST /login`, `POST /register` |
+| `/profile` | Edit details and password | `PUT /users/info`, `PUT /users/password` |
+| `/users` | Ambassadors | `GET /ambassadors` |
+| `/users/{id}/links` | Links of an ambassador | `GET /users/{id}/links` |
+| `/products` | Products | `GET /products`, `DELETE /products/{id}` |
+| `/products/create`, `/products/{id}/edit` | Product form | `GET`, `PUT /products/{id}`, `POST /products` |
+| `/orders` | Orders | `GET /orders` |
+
+**Ambassador**, http://ambassador.localhost:8000
+
+| Page | Shows | API calls (under `/api/ambassador`) |
+| --- | --- | --- |
+| `/` | Products, filtered in the browser. Create links | `GET /products/frontend`, `POST /links` |
+| `/backend` | Products, filtered by the API. Create links | `GET /products/backend`, `POST /links` |
+| `/login`, `/register` | Sign in, create an ambassador | `POST /login`, `POST /register` |
+| `/profile` | Edit details and password | `PUT /users/info`, `PUT /users/password` |
+| `/stats` | Links with their revenue | `GET /stats` |
+| `/rankings` | Ambassadors by revenue | `GET /rankings` |
+
+Both also call `GET /user` and `POST /logout` from the layout.
+
+**Checkout**, http://checkout.localhost:8000
+
+| Page | Shows | API calls (under `/api/checkout`) |
+| --- | --- | --- |
+| `/{code}` | Products of a link and the order form | `GET /links/{code}`, `POST /orders` |
+| `/success` | Return page after paying. Confirms the order | `POST /orders/confirm` |
+| `/error` | Return page after cancelling | |
+
+### Backend services
+
+Today the monolith (`backend` in Docker Compose) serves every API route. The plan for the split:
+
+| Service | Routes it will own | Status |
+| --- | --- | --- |
+| `users` | `register`, `login`, `logout`, `user`, `users/info`, `users/password`, under both `/api/admin` and `/api/ambassador` | In the monolith |
+| `admin` | The rest of `/api/admin/*` | In the monolith |
+| `ambassador` | The rest of `/api/ambassador/*` | In the monolith |
+| `checkout` | `/api/checkout/*` | In the monolith |
+| `email` | None. Sends email when an order is completed | In the monolith |
+
+All endpoints are listed under [API](#api).
 
 ## Changes from the original
 
