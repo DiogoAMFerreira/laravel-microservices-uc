@@ -27,9 +27,9 @@ services:
     build: ./frontends/checkout
 
   backend:
-    build: .
+    build: ./monolith
     volumes:
-      - .:/app
+      - ./monolith:/app
     depends_on:
       - db
 

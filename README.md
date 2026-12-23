@@ -21,6 +21,16 @@ REST API for an ambassador (affiliate) shop.
 
 Authentication uses Laravel Sanctum tokens.
 
+## Project layout
+
+The application is being split from a monolith into microservices.
+
+| Folder | Contents |
+| --- | --- |
+| `monolith/` | The Laravel application. Shrinks as services are extracted |
+| `frontends/` | Admin, ambassador and checkout frontends |
+| `gateway/` | Traefik routes |
+
 ## Addresses
 
 Traefik listens on port 8000 and routes by host name. Browsers resolve `*.localhost` to your machine, so no hosts file changes are needed.
@@ -53,7 +63,7 @@ The frontends run as production builds. After changing one, rebuild it, for exam
 Requires Docker with Docker Compose.
 
 ```bash
-cp .env.example .env
+cp monolith/.env.example monolith/.env
 docker compose build
 docker compose run --rm backend composer install
 docker compose run --rm backend php artisan key:generate
@@ -61,13 +71,13 @@ docker compose up -d
 docker compose exec backend php artisan migrate --seed
 ```
 
-- `composer install` is needed even though the image runs it: the project folder is mounted over `/app`, which hides the image's `vendor` directory.
+- `composer install` is needed even though the image runs it: the `monolith/` folder is mounted over `/app`, which hides the image's `vendor` directory.
 - On the first start MySQL takes a few seconds to initialise. If `migrate` cannot connect, wait and run it again.
-- `.env` is ignored by git. Keep your `APP_KEY` and Stripe secret there, not in `.env.example`.
+- `monolith/.env` is ignored by git. Keep your `APP_KEY` and Stripe secret there, not in `.env.example`.
 
 ### Configuration
 
-The defaults in `.env.example` work with Docker Compose. Set these to use the related features:
+The defaults in `monolith/.env.example` work with Docker Compose. Set these to use the related features:
 
 | Variable | Purpose |
 | --- | --- |
