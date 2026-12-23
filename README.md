@@ -16,6 +16,7 @@ REST API for an ambassador (affiliate) shop.
 | PHP / Laravel | 8.6 / 13 | http://localhost:8000 |
 | MySQL | `mysql:8` | `localhost:33066` |
 | Redis (cache and rankings) | `redis` | `localhost:6379` |
+| Mailpit (catches outgoing email) | `axllent/mailpit` | http://localhost:8025 |
 
 Authentication uses Laravel Sanctum tokens.
 
@@ -53,7 +54,7 @@ The defaults in `.env.example` work with Docker Compose. Set these to use the re
 | --- | --- |
 | `STRIPE_SECRET` | Stripe secret key, needed to create orders |
 | `CHECKOUT_URL` | Base URL of the checkout frontend, used for Stripe's `/success` and `/error` redirects |
-| `MAIL_HOST`, `MAIL_PORT` | SMTP server for the emails sent when an order is completed |
+| `MAIL_HOST`, `MAIL_PORT` | SMTP server for the emails sent when an order is completed. Defaults to Mailpit, which shows them at http://localhost:8025 |
 
 ### Users
 
