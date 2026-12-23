@@ -32,6 +32,14 @@ services:
       - ./monolith:/app
     depends_on:
       - db
+      - kafka
+
+  email:
+    build: ./services/email
+    volumes:
+      - ./services/email:/app
+    depends_on:
+      - kafka
 
   db:
     image: mysql:8

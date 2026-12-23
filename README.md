@@ -29,6 +29,7 @@ The application is being split from a monolith into microservices.
 | Folder | Contents |
 | --- | --- |
 | `monolith/` | The Laravel application. Shrinks as services are extracted |
+| `services/email/` | Email service (Laravel). Not connected to the monolith yet |
 | `frontends/` | Admin, ambassador and checkout frontends |
 | `gateway/` | Traefik routes |
 
@@ -117,6 +118,9 @@ Requires Docker with Docker Compose.
 cp monolith/.env.example monolith/.env
 docker compose build
 docker compose run --rm backend composer install
+cp services/email/.env.example services/email/.env
+docker compose run --rm email composer install
+docker compose run --rm email php artisan key:generate
 docker compose run --rm backend php artisan key:generate
 docker compose up -d
 docker compose exec backend php artisan migrate --seed
