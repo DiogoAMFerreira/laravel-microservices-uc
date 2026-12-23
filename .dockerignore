@@ -1,0 +1,8 @@
+.git
+.idea
+.env
+vendor
+node_modules
+frontends
+gateway
+storage/dbdata

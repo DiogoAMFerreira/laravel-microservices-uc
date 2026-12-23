@@ -1,0 +1,56 @@
+# Routing table. Traefik reloads this folder when a file changes.
+http:
+  routers:
+    # Every host gets the API under /api, so each frontend calls its own
+    # origin and the login cookie is always sent.
+    # As services are extracted, add routers with a higher priority, e.g.
+    #   rule: PathPrefix(`/api/checkout`)
+    #   priority: 200
+    api:
+      rule: PathPrefix(`/api`)
+      priority: 100
+      service: monolith
+
+    monolith:
+      rule: Host(`localhost`)
+      priority: 10
+      service: monolith
+
+    admin:
+      rule: Host(`admin.localhost`)
+      priority: 10
+      service: admin
+
+    ambassador:
+      rule: Host(`ambassador.localhost`)
+      priority: 10
+      service: ambassador
+
+    checkout:
+      rule: Host(`checkout.localhost`)
+      priority: 10
+      service: checkout
+
+    # The dashboard uses /api itself, so it must win over the api router.
+    dashboard:
+      rule: Host(`traefik.localhost`)
+      priority: 1000
+      service: api@internal
+
+  services:
+    monolith:
+      loadBalancer:
+        servers:
+          - url: http://backend:8000
+    admin:
+      loadBalancer:
+        servers:
+          - url: http://frontend-admin
+    ambassador:
+      loadBalancer:
+        servers:
+          - url: http://frontend-ambassador
+    checkout:
+      loadBalancer:
+        servers:
+          - url: http://frontend-checkout:3000

@@ -13,12 +13,30 @@ REST API for an ambassador (affiliate) shop.
 
 | Component | Version | Address from the host |
 | --- | --- | --- |
-| PHP / Laravel | 8.6 / 13 | http://localhost:8000 |
+| Traefik (gateway) | 3.7 | http://localhost:8000 |
+| PHP / Laravel | 8.6 / 13 | Through the gateway |
 | MySQL | `mysql:8` | `localhost:33066` |
 | Redis (cache and rankings) | `redis` | `localhost:6379` |
 | Mailpit (catches outgoing email) | `axllent/mailpit` | http://localhost:8025 |
 
 Authentication uses Laravel Sanctum tokens.
+
+## Addresses
+
+Traefik listens on port 8000 and routes by host name. Browsers resolve `*.localhost` to your machine, so no hosts file changes are needed.
+
+| Address | Goes to |
+| --- | --- |
+| http://admin.localhost:8000 | Admin frontend (`frontends/admin`) |
+| http://ambassador.localhost:8000 | Ambassador frontend (`frontends/ambassador`) |
+| http://checkout.localhost:8000/{code} | Checkout frontend (`frontends/checkout`) |
+| http://localhost:8000 | Laravel |
+| `/api` on any of the above | Laravel |
+| http://traefik.localhost:8000/dashboard/ | Traefik dashboard |
+
+Routes are defined in [`gateway/routes.yaml`](gateway/routes.yaml) and reload when the file changes. Each frontend calls `/api` on its own host, so the login cookie is always sent.
+
+The frontends run as production builds. After changing one, rebuild it, for example with `docker compose up -d --build frontend-admin`. To work on one with live reload, run `npm install` and then `npm start` in its folder (`npm run dev` for checkout). It then calls the API at `http://localhost:8000`.
 
 ## Changes from the original
 
@@ -27,6 +45,7 @@ Authentication uses Laravel Sanctum tokens.
 - **Stripe:** replaced `cartalyst/stripe` with the official `stripe/stripe-php`, and moved the checkout to the current line item format.
 - **MySQL:** data moved from `storage/dbdata`, which was committed to git, to a Docker volume. The original files did not start on Linux (see [Database storage](#database-storage)).
 - **Tests:** added feature tests for authentication, products, links, stats and orders.
+- **Frontends and gateway:** added the three frontends to this repository, behind Traefik.
 - **Documentation:** replaced the default Laravel README with this one.
 
 ## Getting started

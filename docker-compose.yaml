@@ -1,9 +1,33 @@
 version: '3.9'
 services:
+  gateway:
+    image: traefik:v3.7
+    command:
+      - --entrypoints.web.address=:80
+      - --providers.file.directory=/etc/traefik/dynamic
+      - --api.dashboard=true
+    ports:
+      - 127.0.0.1:8000:80
+    volumes:
+      - ./gateway:/etc/traefik/dynamic:ro
+
+  frontend-admin:
+    build:
+      context: ./frontends/admin
+      dockerfile: ../vite.Dockerfile
+
+  frontend-ambassador:
+    build:
+      context: ./frontends/ambassador
+      dockerfile: ../vite.Dockerfile
+      args:
+        VITE_CHECKOUT_URL: http://checkout.localhost:8000
+
+  frontend-checkout:
+    build: ./frontends/checkout
+
   backend:
     build: .
-    ports:
-      - 8000:8000
     volumes:
       - .:/app
     depends_on:
