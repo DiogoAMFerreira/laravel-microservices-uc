@@ -1,6 +1,9 @@
 # Laravel Ambassador API
 
-REST API for an ambassador (affiliate) shop, built while following a Laravel microservices course. Based on [antoniopapa/laravel-ambassador](https://github.com/antoniopapa/laravel-ambassador).
+> [!NOTE]
+> **Disclaimer:** this is a fork of [antoniopapa/laravel-ambassador](https://github.com/antoniopapa/laravel-ambassador) by Antonio Papa, used for a training course. Credit for the original application goes to its author. This fork updates it and is meant for learning, not for production. See [Changes from the original](#changes-from-the-original).
+
+REST API for an ambassador (affiliate) shop.
 
 - **Admins** manage products and see ambassadors, their links and all orders.
 - **Ambassadors** create links to a set of products and earn 10% of each completed order.
@@ -15,6 +18,15 @@ REST API for an ambassador (affiliate) shop, built while following a Laravel mic
 | Redis (cache and rankings) | `redis` | `localhost:6379` |
 
 Authentication uses Laravel Sanctum tokens.
+
+## Changes from the original
+
+- **PHP** 7.4 to 8.6, and **Laravel** 8 to 13, with the configuration and middleware changes this required.
+- **Dependencies:** updated Sanctum, Predis, PHPUnit and the development tools. Removed `fideloper/proxy` and `fruitcake/laravel-cors`, which Laravel now covers itself.
+- **Stripe:** replaced `cartalyst/stripe` with the official `stripe/stripe-php`, and moved the checkout to the current line item format.
+- **MySQL:** data moved from `storage/dbdata`, which was committed to git, to a Docker volume. The original files did not start on Linux (see [Database storage](#database-storage)).
+- **Tests:** added feature tests for authentication, products, links, stats and orders.
+- **Documentation:** replaced the default Laravel README with this one.
 
 ## Getting started
 
